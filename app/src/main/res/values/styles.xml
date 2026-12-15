@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Every screen paints its own colors in code, so this is just a plain base theme. -->
+    <style name="AppTheme" parent="android:Theme.DeviceDefault.NoActionBar" />
+</resources>
