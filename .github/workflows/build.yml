@@ -3,7 +3,6 @@ name: Build CloverType v1.2
 on:
   push:
     branches: [main, master]
-  pull_request:
   workflow_dispatch:
 
 env:
@@ -21,19 +20,24 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      # The Android SDK is already installed on GitHub's runners, so no SDK setup step is needed.
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
 
+      # Upload CloverType-update-v1.2.zip to the repo as it is. It is unpacked here, so folders never get lost.
+      - name: Unpack the project zip
+        run: |
+          ZIP=$(ls -t *.zip | head -1)
+          echo "Using $ZIP"
+          mkdir -p "$RUNNER_TEMP/proj"
+          unzip -q -o "$ZIP" -d "$RUNNER_TEMP/proj"
+          SETTINGS=$(find "$RUNNER_TEMP/proj" -name settings.gradle | head -1)
+          echo "PROJ=$(dirname "$SETTINGS")" >> "$GITHUB_ENV"
+
       - name: Build debug APK
         run: |
-          if [ -f ./gradlew ]; then
-            chmod +x ./gradlew
-            CMD="./gradlew"
-          else
-            CMD="gradle"
-          fi
+          cd "$PROJ"
+          if [ -f ./gradlew ]; then chmod +x ./gradlew; CMD="./gradlew"; else CMD="gradle"; fi
           set +e
           $CMD assembleDebug --console=plain > build.log 2>&1
           CODE=$?
@@ -48,7 +52,7 @@ jobs:
       - name: Name the APK with app name and version
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/debug/*.apk "dist/${APP_NAME}-v${APP_VERSION}.apk"
+          cp "$PROJ"/app/build/outputs/apk/debug/*.apk "dist/${APP_NAME}-v${APP_VERSION}.apk"
 
       - uses: actions/upload-artifact@v4
         with:
