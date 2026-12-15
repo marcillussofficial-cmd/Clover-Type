@@ -30,10 +30,20 @@ jobs:
         run: |
           if [ -f ./gradlew ]; then
             chmod +x ./gradlew
-            ./gradlew assembleDebug --stacktrace
+            CMD="./gradlew"
           else
-            gradle assembleDebug --stacktrace
+            CMD="gradle"
           fi
+          set +e
+          $CMD assembleDebug --console=plain > build.log 2>&1
+          CODE=$?
+          if [ $CODE -ne 0 ]; then
+            echo "=============== THE ERROR (screenshot this) ==============="
+            grep -n -E "error:|What went wrong|Execution failed|not found|Could not|FAILED" build.log | head -30
+            echo "---------- details ----------"
+            grep -n -A12 "What went wrong" build.log | head -40
+          fi
+          exit $CODE
 
       - name: Name the APK with app name and version
         run: |
