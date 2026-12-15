@@ -1,0 +1,31 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.exofy.smarttype' // internal name kept so saved settings and keys survive updates
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.exofy.smarttype'
+        minSdk 23
+        targetSdk 35
+        versionCode 12
+        versionName '1.2'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+    }
+}
